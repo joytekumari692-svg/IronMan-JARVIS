@@ -128,7 +128,29 @@ async function askAI(){
   window.location.href = "https://studio.youtube.com/";
   return;
  }
+// YouTube Voice Search
+if(
+ command.includes("youtube par") ||
+ command.includes("youtube search") ||
+ command.includes("वीडियो खोजो") ||
+ command.includes("वीडियो चलाओ") ||
+ command.includes("गाना चलाओ") ||
+ command.includes("यूट्यूब पर")
+){
+ const query = message
+ .replace(/youtube par|youtube search|वीडियो खोजो|वीडियो चलाओ|गाना चलाओ|यूट्यूब पर/gi,"")
+ .trim();
 
+ if(query){
+  output.textContent = "Searching YouTube for " + query;
+  status.textContent = "YOUTUBE SEARCHING...";
+  stopListening();
+  window.location.href =
+   "https://www.youtube.com/results?search_query=" +
+   encodeURIComponent(query);
+  return;
+ }
+  }
  // YouTube Upload
  if(
   command.includes("upload my video") ||
