@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IRON MAN JARVIS AI</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -44,10 +45,13 @@ button{
 }
 </style>
 </head>
+
 <body>
 <h1>IRON MAN</h1>
 <h2>J.A.R.V.I.S. AI</h2>
+
 <div class="circle"><div class="core"></div></div>
+
 <p id="status">SYSTEM ONLINE - READY SIR</p>
 
 <input id="message" placeholder="Sir, ask me anything...">
@@ -58,20 +62,49 @@ button{
 
 <h3>JARVIS RESPONSE</h3>
 <div id="answer">Hello Sir! I am ready.</div>
-index.html
+
 <script>
 const API = "https://jarvisai.joytekumari692.workers.dev";
 
 let lastAnswer = "";
 
 async function askAI(){
+
  const input = document.getElementById("message");
  const status = document.getElementById("status");
  const output = document.getElementById("answer");
+
  const message = input.value.trim();
+ const command = message.toLowerCase();
 
  if(!message){
   output.textContent="Sir, please enter a question.";
+  return;
+ }
+
+ // YouTube Studio command
+ if(
+  command.includes("youtube studio") ||
+  command.includes("studio kholo") ||
+  command.includes("open studio") ||
+  command.includes("स्टूडियो खोलो") ||
+  command.includes("यूट्यूब स्टूडियो")
+ ){
+  output.textContent="Opening YouTube Studio, Sir...";
+  status.textContent="OPENING YOUTUBE STUDIO...";
+  window.location.href="https://studio.youtube.com/";
+  return;
+ }
+
+ // Normal YouTube command
+ if(
+  command.includes("open youtube") ||
+  command.includes("youtube kholo") ||
+  command.includes("यूट्यूब खोलो")
+ ){
+  output.textContent="Opening YouTube, Sir...";
+  status.textContent="OPENING YOUTUBE...";
+  window.location.href="vnd.youtube://";
   return;
  }
 
@@ -79,30 +112,8 @@ async function askAI(){
  output.textContent="Please wait Sir...";
 
  try{
- // YouTube Studio पहले चेक करें
-if (
-    message.toLowerCase().includes("youtube studio") ||
-    message.toLowerCase().includes("studio kholo") ||
-    message.toLowerCase().includes("open youtube studio")
-) {
-    window.location.href = "https://studio.youtube.com/";
-}
 
-// सामान्य YouTube
-else if (
-    message.toLowerCase().includes("open youtube") ||
-    message.toLowerCase().includes("youtube kholo")
-) {
-    window.location.href = "vnd.youtube://";
-}
-    message.toLowerCase().includes("open youtube studio") ||
-    message.toLowerCase().includes("youtube studio kholo") ||
-    message.toLowerCase().includes("studio kholo")
-) {
-    window.open("https://studio.youtube.com/", "_blank");
-}
- }
- } const response = await fetch(API,{
+  const response = await fetch(API,{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({message})
@@ -114,14 +125,16 @@ else if (
    throw new Error(data.error || "AI request failed");
   }
 
-  lastAnswer = data.reply;
+  lastAnswer = data.reply || "Sorry Sir, no reply received.";
   output.textContent=lastAnswer;
   status.textContent="JARVIS ONLINE";
   speak(lastAnswer);
 
  }catch(error){
+
   output.textContent="Connection error: "+error.message;
   status.textContent="CONNECTION FAILED";
+
  }
 }
 
@@ -137,6 +150,7 @@ function speakAnswer(){
 }
 
 function listen(){
+
  const SR = window.SpeechRecognition ||
             window.webkitSpeechRecognition;
 
