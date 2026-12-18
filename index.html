@@ -84,12 +84,14 @@ if (message.toLowerCase().includes("open youtube") ||
     message.toLowerCase().includes("youtube kholo")) {
 
     window.location.href = "vnd.youtube://";
-// YouTube Studio खोलने का फीचर
+// YouTube Studio खोलना
 if (
     message.toLowerCase().includes("open youtube studio") ||
-    message.toLowerCase().includes("youtube studio kholo")
+    message.toLowerCase().includes("youtube studio kholo") ||
+    message.toLowerCase().includes("studio kholo")
 ) {
-    window.location.href = "https://studio.youtube.com/";
+    window.open("https://studio.youtube.com/", "_blank");
+}
  }
  } const response = await fetch(API,{
    method:"POST",
