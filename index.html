@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRON MAN JARVIS</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#020817;color:#00d9ff;
+ font-family:Arial,sans-serif;text-align:center;
+ min-height:100vh;display:flex;
+ justify-content:center;align-items:center;
+}
+.main{width:100%;padding:25px}
+h1{letter-spacing:5px;text-shadow:0 0 15px #00cfff}
+.circle{
+ width:210px;height:210px;border-radius:50%;
+ border:5px solid #00d9ff;margin:40px auto;
+ display:flex;align-items:center;justify-content:center;
+ box-shadow:0 0 20px #00bfff, inset 0 0 25px #008cff;
+ animation:glow 2s infinite alternate;
+}
+.core{width:130px;height:130px;border-radius:50%;
+ background:radial-gradient(circle,#fff,#00cfff,#003b77);
+ box-shadow:0 0 35px #00cfff}
+@keyframes glow{to{box-shadow:0 0 45px #00cfff,inset 0 0 35px #008cff}}
+button{
+ background:#003c65;color:#00eaff;
+ border:1px solid #00d9ff;border-radius:30px;
+ padding:15px 28px;font-size:17px;margin:10px;
+}
+button:active{background:#007da8}
+#status{margin:25px;font-size:17px}
+small{color:#8bdfff}
+</style>
+</head>
+<body>
+<div class="main">
+<h1>IRON MAN</h1>
+<h2>J.A.R.V.I.S.</h2>
+<div class="circle"><div class="core"></div></div>
+<h3>PERSONAL AI ASSISTANT</h3>
+<p id="status">Hello Sir! I am JARVIS.</p>
+<button onclick="listen()">🎙️ TALK TO JARVIS</button>
+<button onclick="speak('Hello Sir! How can I help you?')">🔊 SPEAK</button>
+<br><br>
+<small>JARVIS SYSTEM ONLINE</small>
+</div>
+<script>
+function speak(message){
+ let voice=new SpeechSynthesisUtterance(message);
+ voice.lang="hi-IN";
+ speechSynthesis.speak(voice);
+ document.getElementById("status").innerText=message;
+}
+function listen(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  speak("Sir, voice recognition is not supported in this browser.");
+  return;
+ }
+ let recognition=new SpeechRecognition();
+ recognition.lang="hi-IN";
+ recognition.onstart=()=>{
+  document.getElementById("status").innerText="Listening Sir...";
+ };
+ recognition.onresult=(event)=>{
+  let command=event.results[0][0].transcript;
+  document.getElementById("status").innerText="You: "+command;
+  if(command.toLowerCase().includes("hello")||command.includes("नमस्ते")){
+   speak("Hello Sir! I am JARVIS.");
+  }else if(command.includes("समय")){
+   speak("Sir, the time is "+new Date().toLocaleTimeString("hi-IN"));
+  }else{
+   speak("Sir, I heard you say "+command+". My AI brain is coming soon.");
+  }
+ };
+ recognition.onerror=()=>{
+  document.getElementById("status").innerText="Voice error. Please try again.";
+ };
+ recognition.start();
+}
+</script>
+</body>
+</html>
