@@ -58,7 +58,7 @@ button{
 
 <h3>JARVIS RESPONSE</h3>
 <div id="answer">Hello Sir! I am ready.</div>
-
+index.html
 <script>
 const API = "https://jarvisai.joytekumari692.workers.dev";
 
@@ -79,7 +79,13 @@ async function askAI(){
  output.textContent="Please wait Sir...";
 
  try{
-  const response = await fetch(API,{
+ // YouTube खोलने का फीचर
+if (message.toLowerCase().includes("open youtube") ||
+    message.toLowerCase().includes("youtube kholo")) {
+
+    window.location.href = "vnd.youtube://";
+
+ } const response = await fetch(API,{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({message})
