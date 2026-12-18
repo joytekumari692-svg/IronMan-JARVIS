@@ -79,13 +79,22 @@ async function askAI(){
  output.textContent="Please wait Sir...";
 
  try{
- // YouTube खोलने का फीचर
-if (message.toLowerCase().includes("open youtube") ||
-    message.toLowerCase().includes("youtube kholo")) {
-
-    window.location.href = "vnd.youtube://";
-// YouTube Studio खोलना
+ // YouTube Studio पहले चेक करें
 if (
+    message.toLowerCase().includes("youtube studio") ||
+    message.toLowerCase().includes("studio kholo") ||
+    message.toLowerCase().includes("open youtube studio")
+) {
+    window.location.href = "https://studio.youtube.com/";
+}
+
+// सामान्य YouTube
+else if (
+    message.toLowerCase().includes("open youtube") ||
+    message.toLowerCase().includes("youtube kholo")
+) {
+    window.location.href = "vnd.youtube://";
+}
     message.toLowerCase().includes("open youtube studio") ||
     message.toLowerCase().includes("youtube studio kholo") ||
     message.toLowerCase().includes("studio kholo")
