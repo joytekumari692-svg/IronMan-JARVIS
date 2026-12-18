@@ -40,8 +40,7 @@ button{
 #answer{
  color:white;background:#07172c;padding:15px;
  border-radius:12px;min-height:65px;
- text-align:left;line-height:1.6;
- white-space:pre-wrap;
+ text-align:left;line-height:1.6;white-space:pre-wrap;
 }
 </style>
 </head>
@@ -56,8 +55,10 @@ button{
 
 <input id="message" placeholder="Sir, ask me anything...">
 
+<br>
 <button onclick="askAI()">SEND 🚀</button>
-<button onclick="listen()">🎙️ SPEAK</button>
+<button onclick="startListening()">🎙️ START LISTENING</button>
+<button onclick="stopListening()">⏹ STOP LISTENING</button>
 <button onclick="speakAnswer()">🔊 REPEAT</button>
 
 <h3>JARVIS RESPONSE</h3>
@@ -67,22 +68,53 @@ button{
 const API = "https://jarvisai.joytekumari692.workers.dev";
 
 let lastAnswer = "";
+let recognition = null;
+let listening = false;
+
+const statusText = document.getElementById("status");
+const output = document.getElementById("answer");
+const input = document.getElementById("message");
+
+function speak(text){
+ if(!("speechSynthesis" in window)) return;
+
+ speechSynthesis.cancel();
+
+ const voice = new SpeechSynthesisUtterance(text);
+ voice.lang = "hi-IN";
+
+ voice.onend = () => {
+  if(listening) startRecognition();
+ };
+
+ speechSynthesis.speak(voice);
+}
+
+function speakAnswer(){
+ if(lastAnswer) speak(lastAnswer);
+}
 
 async function askAI(){
-
- const input = document.getElementById("message");
- const status = document.getElementById("status");
- const output = document.getElementById("answer");
 
  const message = input.value.trim();
  const command = message.toLowerCase();
 
  if(!message){
-  output.textContent="Sir, please enter a question.";
+  output.textContent = "Sir, please enter a question.";
   return;
  }
 
- // YouTube Studio command
+ // Stop listening command
+ if(
+  command.includes("stop listening") ||
+  command.includes("सुनना बंद करो")
+ ){
+  stopListening();
+  output.textContent = "Voice control stopped, Sir.";
+  return;
+ }
+
+ // YouTube Studio
  if(
   command.includes("youtube studio") ||
   command.includes("studio kholo") ||
@@ -90,29 +122,44 @@ async function askAI(){
   command.includes("स्टूडियो खोलो") ||
   command.includes("यूट्यूब स्टूडियो")
  ){
-  output.textContent="Opening YouTube Studio, Sir...";
-  status.textContent="OPENING YOUTUBE STUDIO...";
-  window.location.href="https://studio.youtube.com/";
+  output.textContent = "Opening YouTube Studio, Sir...";
+  statusText.textContent = "OPENING STUDIO...";
+  stopListening();
+  window.location.href = "https://studio.youtube.com/";
   return;
  }
 
- // Normal YouTube command
+ // YouTube Upload
+ if(
+  command.includes("upload my video") ||
+  command.includes("upload video") ||
+  command.includes("video upload karo") ||
+  command.includes("वीडियो अपलोड करो")
+ ){
+  output.textContent = "Opening YouTube Upload Page, Sir...";
+  statusText.textContent = "OPENING UPLOAD PAGE...";
+  stopListening();
+  window.location.href = "https://www.youtube.com/upload";
+  return;
+ }
+
+ // YouTube
  if(
   command.includes("open youtube") ||
   command.includes("youtube kholo") ||
   command.includes("यूट्यूब खोलो")
  ){
-  output.textContent="Opening YouTube, Sir...";
-  status.textContent="OPENING YOUTUBE...";
-  window.location.href="vnd.youtube://";
+  output.textContent = "Opening YouTube, Sir...";
+  statusText.textContent = "OPENING YOUTUBE...";
+  stopListening();
+  window.location.href = "https://www.youtube.com/";
   return;
  }
 
- status.textContent="JARVIS IS THINKING...";
- output.textContent="Please wait Sir...";
+ statusText.textContent = "JARVIS IS THINKING...";
+ output.textContent = "Please wait Sir...";
 
  try{
-
   const response = await fetch(API,{
    method:"POST",
    headers:{"Content-Type":"application/json"},
@@ -126,72 +173,130 @@ async function askAI(){
   }
 
   lastAnswer = data.reply || "Sorry Sir, no reply received.";
-  output.textContent=lastAnswer;
-  status.textContent="JARVIS ONLINE";
+  output.textContent = lastAnswer;
+  statusText.textContent = "JARVIS ONLINE";
+
   speak(lastAnswer);
 
  }catch(error){
+  output.textContent = "Connection error: " + error.message;
+  statusText.textContent = "CONNECTION FAILED";
 
-  output.textContent="Connection error: "+error.message;
-  status.textContent="CONNECTION FAILED";
-
+  if(listening) startRecognition();
  }
 }
 
-function speak(text){
- const voice = new SpeechSynthesisUtterance(text);
- voice.lang="hi-IN";
- speechSynthesis.cancel();
- speechSynthesis.speak(voice);
-}
-
-function speakAnswer(){
- if(lastAnswer) speak(lastAnswer);
-}
-
-function listen(){
+function startListening(){
 
  const SR = window.SpeechRecognition ||
             window.webkitSpeechRecognition;
 
  if(!SR){
-  document.getElementById("status").textContent=
-   "Voice recognition not supported.";
+  statusText.textContent = "VOICE NOT SUPPORTED";
+  output.textContent = "Please use Chrome browser.";
   return;
  }
 
- const recognition = new SR();
- recognition.lang="hi-IN";
+ if(listening) return;
 
- recognition.onstart=()=>{
-  document.getElementById("status").textContent=
-   "LISTENING SIR...";
- };
+ recognition = new SR();
+ recognition.lang = "hi-IN";
+ recognition.continuous = true;
+ recognition.interimResults = false;
 
- recognition.onresult=(event)=>{
-  document.getElementById("message").value=
-   event.results[0][0].transcript;
-  askAI(// YouTube Upload Page
-if (
- command.includes("upload my video") ||
- command.includes("upload video") ||
- command.includes("video upload karo") ||
- command.includes("वीडियो अपलोड करो")
-) {
- output.textContent = "Opening YouTube Upload Page, Sir...";
- status.textContent = "OPENING UPLOAD PAGE...";
- window.location.href = "https://www.youtube.com/upload";
- return;
- });
- };
-
- recognition.onerror=()=>{
-  document.getElementById("status").textContent=
-   "MICROPHONE ERROR";
- };
-
- recognition.start();
+ listening = true;
+ startRecognition();
 }
+
+function startRecognition(){
+
+ if(!listening || !recognition) return;
+
+ try{
+  recognition.start();
+ }catch(error){
+  // Recognition may already be running
+ }
+}
+
+function stopListening(){
+
+ listening = false;
+
+ if(recognition){
+  recognition.onend = null;
+  recognition.stop();
+  recognition = null;
+ }
+
+ if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+ }
+
+ statusText.textContent = "LISTENING STOPPED";
+}
+
+function setupRecognition(){
+
+ const SR = window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+ if(!SR) return;
+
+ recognition = new SR();
+ recognition.lang = "hi-IN";
+ recognition.continuous = true;
+ recognition.interimResults = false;
+
+ recognition.onstart = () => {
+  statusText.textContent = "LISTENING SIR...";
+ };
+
+ recognition.onresult = (event) => {
+
+  const transcript =
+   event.results[event.results.length - 1][0].transcript;
+
+  input.value = transcript;
+
+  recognition.stop();
+
+  askAI();
+ };
+
+ recognition.onerror = (event) => {
+  statusText.textContent = "MICROPHONE: " + event.error;
+
+  if(event.error === "not-allowed" ||
+     event.error === "service-not-allowed"){
+   listening = false;
+  }
+ };
+
+ recognition.onend = () => {
+  if(listening){
+   setTimeout(() => {
+    startRecognition();
+   }, 500);
+  }
+ };
+}
+
+function startListening(){
+
+ if(!recognition){
+  setupRecognition();
+ }
+
+ if(!recognition){
+  statusText.textContent = "VOICE NOT SUPPORTED";
+  return;
+ }
+
+ listening = true;
+ startRecognition();
+}
+
 </script>
 </body>
 </html>
