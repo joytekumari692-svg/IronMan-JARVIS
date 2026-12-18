@@ -3,83 +3,145 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IRON MAN JARVIS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IRON MAN JARVIS AI</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#020817;color:#00d9ff;
- font-family:Arial,sans-serif;text-align:center;
- min-height:100vh;display:flex;
- justify-content:center;align-items:center;
+ margin:0;background:#020817;color:#00dfff;
+ font-family:Arial;text-align:center;
+ min-height:100vh;padding:25px 15px;
 }
-.main{width:100%;padding:25px}
-h1{letter-spacing:5px;text-shadow:0 0 15px #00cfff}
+h1{letter-spacing:5px;text-shadow:0 0 15px #00dfff}
 .circle{
- width:210px;height:210px;border-radius:50%;
- border:5px solid #00d9ff;margin:40px auto;
- display:flex;align-items:center;justify-content:center;
- box-shadow:0 0 20px #00bfff, inset 0 0 25px #008cff;
+ width:190px;height:190px;border-radius:50%;
+ border:5px solid #00dfff;margin:30px auto;
+ display:grid;place-items:center;
+ box-shadow:0 0 30px #00bfff,inset 0 0 25px #008cff;
  animation:glow 2s infinite alternate;
 }
-.core{width:130px;height:130px;border-radius:50%;
+.core{
+ width:115px;height:115px;border-radius:50%;
  background:radial-gradient(circle,#fff,#00cfff,#003b77);
- box-shadow:0 0 35px #00cfff}
-@keyframes glow{to{box-shadow:0 0 45px #00cfff,inset 0 0 35px #008cff}}
+ box-shadow:0 0 30px #00cfff;
+}
+@keyframes glow{to{box-shadow:0 0 50px #00cfff}}
+input{
+ width:100%;padding:15px;border-radius:12px;
+ border:1px solid #00dfff;background:#07172c;
+ color:white;font-size:16px;
+}
 button{
  background:#003c65;color:#00eaff;
- border:1px solid #00d9ff;border-radius:30px;
- padding:15px 28px;font-size:17px;margin:10px;
+ border:1px solid #00dfff;border-radius:25px;
+ padding:14px 20px;font-size:16px;margin:8px;
 }
-button:active{background:#007da8}
-#status{margin:25px;font-size:17px}
-small{color:#8bdfff}
+#answer{
+ color:white;background:#07172c;padding:15px;
+ border-radius:12px;min-height:65px;
+ text-align:left;line-height:1.6;
+ white-space:pre-wrap;
+}
 </style>
 </head>
 <body>
-<div class="main">
 <h1>IRON MAN</h1>
-<h2>J.A.R.V.I.S.</h2>
+<h2>J.A.R.V.I.S. AI</h2>
 <div class="circle"><div class="core"></div></div>
-<h3>PERSONAL AI ASSISTANT</h3>
-<p id="status">Hello Sir! I am JARVIS.</p>
-<button onclick="listen()">🎙️ TALK TO JARVIS</button>
-<button onclick="speak('Hello Sir! How can I help you?')">🔊 SPEAK</button>
-<br><br>
-<small>JARVIS SYSTEM ONLINE</small>
-</div>
+<p id="status">SYSTEM ONLINE - READY SIR</p>
+
+<input id="message" placeholder="Sir, ask me anything...">
+
+<button onclick="askAI()">SEND 🚀</button>
+<button onclick="listen()">🎙️ SPEAK</button>
+<button onclick="speakAnswer()">🔊 REPEAT</button>
+
+<h3>JARVIS RESPONSE</h3>
+<div id="answer">Hello Sir! I am ready.</div>
+
 <script>
-function speak(message){
- let voice=new SpeechSynthesisUtterance(message);
- voice.lang="hi-IN";
- speechSynthesis.speak(voice);
- document.getElementById("status").innerText=message;
-}
-function listen(){
- const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SpeechRecognition){
-  speak("Sir, voice recognition is not supported in this browser.");
+const API = "https://jarvisai.joytekumari692.workers.dev";
+
+let lastAnswer = "";
+
+async function askAI(){
+ const input = document.getElementById("message");
+ const status = document.getElementById("status");
+ const output = document.getElementById("answer");
+ const message = input.value.trim();
+
+ if(!message){
+  output.textContent="Sir, please enter a question.";
   return;
  }
- let recognition=new SpeechRecognition();
- recognition.lang="hi-IN";
- recognition.onstart=()=>{
-  document.getElementById("status").innerText="Listening Sir...";
- };
- recognition.onresult=(event)=>{
-  let command=event.results[0][0].transcript;
-  document.getElementById("status").innerText="You: "+command;
-  if(command.toLowerCase().includes("hello")||command.includes("नमस्ते")){
-   speak("Hello Sir! I am JARVIS.");
-  }else if(command.includes("समय")){
-   speak("Sir, the time is "+new Date().toLocaleTimeString("hi-IN"));
-  }else{
-   speak("Sir, I heard you say "+command+". My AI brain is coming soon.");
+
+ status.textContent="JARVIS IS THINKING...";
+ output.textContent="Please wait Sir...";
+
+ try{
+  const response = await fetch(API,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message})
+  });
+
+  const data = await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error || "AI request failed");
   }
+
+  lastAnswer = data.reply;
+  output.textContent=lastAnswer;
+  status.textContent="JARVIS ONLINE";
+  speak(lastAnswer);
+
+ }catch(error){
+  output.textContent="Connection error: "+error.message;
+  status.textContent="CONNECTION FAILED";
+ }
+}
+
+function speak(text){
+ const voice = new SpeechSynthesisUtterance(text);
+ voice.lang="hi-IN";
+ speechSynthesis.cancel();
+ speechSynthesis.speak(voice);
+}
+
+function speakAnswer(){
+ if(lastAnswer) speak(lastAnswer);
+}
+
+function listen(){
+ const SR = window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+ if(!SR){
+  document.getElementById("status").textContent=
+   "Voice recognition not supported.";
+  return;
+ }
+
+ const recognition = new SR();
+ recognition.lang="hi-IN";
+
+ recognition.onstart=()=>{
+  document.getElementById("status").textContent=
+   "LISTENING SIR...";
  };
+
+ recognition.onresult=(event)=>{
+  document.getElementById("message").value=
+   event.results[0][0].transcript;
+  askAI();
+ };
+
  recognition.onerror=()=>{
-  document.getElementById("status").innerText="Voice error. Please try again.";
+  document.getElementById("status").textContent=
+   "MICROPHONE ERROR";
  };
+
  recognition.start();
 }
 </script>
