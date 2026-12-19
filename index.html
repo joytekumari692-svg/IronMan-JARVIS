@@ -94,7 +94,15 @@ function speakAnswer(){
  if(lastAnswer) speak(lastAnswer);
 }
 
-async function askAI(){
+async function askAI(){if (
+  command.includes("upload") ||
+  command.includes("अपलोड") ||
+  command.includes("वीडियो डालो")
+) {
+  stopListening();
+  window.location.href = "https://www.youtube.com/upload";
+  return;
+}
 
  const message = input.value.trim();
  const command = message.toLowerCase();
