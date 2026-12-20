@@ -3,107 +3,197 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IRON MAN JARVIS AI</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STARK INDUSTRIES - JARVIS</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#020817;color:#00d9ff;
- font-family:Arial,sans-serif;text-align:center;
- min-height:100vh;padding:25px 15px;
+ margin:0;background:#020b1c;color:#20dcff;
+ font-family:Arial,sans-serif;
+ background-image:linear-gradient(#06305b44 1px,transparent 1px),
+ linear-gradient(90deg,#06305b44 1px,transparent 1px);
+ background-size:25px 25px;
 }
-h1{letter-spacing:3px;text-shadow:0 0 15px #00d9ff}
-.core{
- width:190px;height:190px;border:5px solid #00d9ff;
- border-radius:50%;margin:35px auto;
+header{
+ background:#062b50;border-bottom:2px solid #00cfff;
+ padding:13px;text-align:center;letter-spacing:3px;
+ font-weight:bold;text-shadow:0 0 12px cyan;
+}
+.top{
+ display:grid;grid-template-columns:1fr 1fr 1fr;
+ gap:8px;padding:10px;text-align:center;
+}
+.panel{
+ background:#052343cc;border:1px solid #087dbb;
+ padding:10px;box-shadow:0 0 10px #0066aa44;
+}
+.small{font-size:10px;color:#7cdfff}
+.value{font-size:20px;color:#fff;margin:8px}
+.main{
+ display:grid;grid-template-columns:1fr 2fr 1fr;
+ gap:10px;padding:10px;
+}
+.side{display:grid;gap:10px;align-content:start}
+.center{text-align:center;display:grid;place-items:center}
+.radar{
+ width:min(65vw,320px);aspect-ratio:1;
+ border:5px double #00dfff;border-radius:50%;
  display:grid;place-items:center;
- box-shadow:0 0 25px #00d9ff,inset 0 0 25px #00d9ff;
- animation:pulse 2s infinite;
+ box-shadow:0 0 20px #00cfff,inset 0 0 30px #00cfff;
+ position:relative;
+ background:repeating-radial-gradient(circle,#062344 0 20px,#0876a044 21px 22px);
+ animation:glow 3s infinite alternate;
 }
-.core span{font-size:65px}
-@keyframes pulse{
- 50%{box-shadow:0 0 45px #00d9ff,inset 0 0 40px #00d9ff}
+.radar:before{
+ content:"";position:absolute;inset:12%;
+ border:2px dashed #08cfff;border-radius:50%;
+ animation:spin 12s linear infinite;
 }
-#status{color:#9befff;margin:20px}
+.radar:after{
+ content:"";position:absolute;width:48%;height:2px;
+ background:#00ffff;box-shadow:0 0 15px cyan;
+ transform-origin:left;left:50%;top:50%;
+ animation:spin 4s linear infinite;
+}
+.core{
+ z-index:2;border:2px solid cyan;border-radius:50%;
+ width:35%;aspect-ratio:1;display:grid;place-items:center;
+ font-size:38px;background:#07355b;
+ box-shadow:0 0 25px cyan;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{to{box-shadow:0 0 35px cyan,inset 0 0 35px cyan}}
+h3{font-size:12px;color:#00eaff;letter-spacing:2px}
+.bar{height:9px;background:#102b48;margin:7px 0}
+.bar i{display:block;height:100%;background:#00dfff;width:75%;box-shadow:0 0 8px cyan}
 button{
- background:#062c46;color:#00e5ff;
- border:1px solid #00d9ff;border-radius:12px;
- padding:14px;margin:7px;font-size:16px;
+ background:#06335b;border:1px solid #00cfff;color:#8cf5ff;
+ padding:11px;margin:4px;border-radius:5px;font-weight:bold;
 }
-button:active{background:#0876a3}
-#answer{color:white;min-height:45px;margin:20px}
+button:active{background:#0781a8}
 input{
- width:90%;padding:14px;border-radius:10px;
- background:#07182a;color:white;border:1px solid #00d9ff;
+ background:#06172a;border:1px solid cyan;
+ color:white;padding:12px;width:90%;border-radius:5px;
+}
+#answer{color:white;font-size:13px;min-height:35px}
+.footer{text-align:center;padding:15px;font-size:11px;color:#00cfff}
+@media(max-width:650px){
+ .top{grid-template-columns:1fr 1fr}
+ .main{grid-template-columns:1fr}
+ .radar{width:230px}
+ .side{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
 <body>
-<h1>J.A.R.V.I.S</h1>
-<p>JUST A RATHER VERY INTELLIGENT SYSTEM</p>
-<div class="core"><span>◉</span></div>
-<h3 id="status">SYSTEM ONLINE</h3>
-<input id="question" placeholder="मुझे कुछ बोलो या लिखो...">
-<br><br>
-<button onclick="ask()">SEND</button>
-<button onclick="listen()">🎤 START LISTENING</button>
-<div id="answer">Hello Sir! I am JARVIS.</div>
-<button onclick="openApp('youtube')">YouTube</button>
-<button onclick="openApp('studio')">YouTube Studio</button>
-<button onclick="openApp('google')">Google</button>
+<header>STARK INDUSTRIES<br>J.A.R.V.I.S COMMAND CENTER</header>
+
+<div class="top">
+ <div class="panel"><div class="small">PRIMARY SYSTEM</div>
+ <div class="value">ONLINE</div><div class="small">POWER 98%</div></div>
+ <div class="panel"><div class="small">SYSTEM CLOCK</div>
+ <div class="value" id="clock">00:00:00</div>
+ <div class="small" id="date"></div></div>
+ <div class="panel"><div class="small">AI STATUS</div>
+ <div class="value">ACTIVE</div><div class="small">JARVIS v2.0</div></div>
+</div>
+
+<div class="main">
+ <div class="side">
+  <div class="panel"><h3>PRIMARY CAPACITIES</h3>
+   CPU<div class="bar"><i style="width:75%"></i></div>
+   RAM<div class="bar"><i style="width:55%"></i></div>
+   ENERGY<div class="bar"><i style="width:90%"></i></div>
+   NETWORK<div class="bar"><i style="width:65%"></i></div>
+  </div>
+  <div class="panel"><h3>COMMUNICATION</h3>
+   <p class="small">VOICE SYSTEM</p>
+   <div class="value" id="mic">STANDBY</div>
+   <button onclick="listen()">🎤 LISTEN</button>
+  </div>
+  <div class="panel"><h3>RADAR STATUS</h3>
+   <p>◉ SCANNING...</p>
+   <p class="small">ALL SYSTEMS READY</p>
+  </div>
+ </div>
+
+ <div class="center panel">
+  <h3>ARTIFICIAL INTELLIGENCE CORE</h3>
+  <div class="radar"><div class="core">J</div></div>
+  <h3 id="status">JARVIS SYSTEM ACTIVE</h3>
+  <div id="answer">Good day, Sir. How may I help you?</div>
+  <input id="question" placeholder="Enter your command...">
+  <button onclick="ask()">SEND COMMAND</button>
+  <button onclick="listen()">🎙 VOICE COMMAND</button>
+ </div>
+
+ <div class="side">
+  <div class="panel"><h3>SECONDARY CAPACITIES</h3>
+   <div class="value">98%</div><div class="bar"><i></i></div>
+   <div class="value">75%</div><div class="bar"><i style="width:75%"></i></div>
+   <div class="small">SYSTEM PERFORMANCE</div>
+  </div>
+  <div class="panel"><h3>IRON MAN STATUS</h3>
+   <div style="font-size:65px">🦾</div>
+   <p class="small">ARMOR SYSTEM READY</p>
+  </div>
+  <div class="panel"><h3>WARNING PANEL</h3>
+   <p id="warning">🟢 SYSTEM SECURE</p>
+   <button onclick="speak('All systems are working normally.')">SYSTEM CHECK</button>
+  </div>
+ </div>
+</div>
+
+<div class="panel" style="margin:10px;text-align:center">
+ <h3>APPLICATION CONTROL PANEL</h3>
+ <button onclick="openLink('https://www.youtube.com/')">YOUTUBE</button>
+ <button onclick="openLink('https://studio.youtube.com/')">YOUTUBE STUDIO</button>
+ <button onclick="openLink('https://www.google.com/')">GOOGLE</button>
+ <button onclick="openLink('https://www.google.com/maps')">MAPS</button>
+</div>
+
+<div class="footer">
+ STARK INDUSTRIES © 2026 | JARVIS AI INTERFACE
+</div>
 
 <script>
-const statusText=document.getElementById("status");
-const answer=document.getElementById("answer");
-
-function speak(text){
- answer.innerText=text;
- speechSynthesis.cancel();
- let msg=new SpeechSynthesisUtterance(text);
- msg.lang="hi-IN";
- speechSynthesis.speak(msg);
+function updateClock(){
+ const d=new Date();
+ document.getElementById("clock").textContent=d.toLocaleTimeString("en-IN");
+ document.getElementById("date").textContent=d.toLocaleDateString("en-IN");
 }
+setInterval(updateClock,1000);updateClock();
+
+function speak(t){
+ document.getElementById("answer").textContent=t;
+ speechSynthesis.cancel();
+ let s=new SpeechSynthesisUtterance(t);
+ s.lang="hi-IN";speechSynthesis.speak(s);
+}
+function openLink(url){window.open(url,"_blank");}
 
 function ask(){
  let q=document.getElementById("question").value.toLowerCase().trim();
  if(!q)return;
- if(q.includes("youtube studio")){
- openApp("studio");speak("YouTube Studio खोला जा रहा है");
- }else if(q.includes("youtube")){
- openApp("youtube");speak("YouTube खोला जा रहा है");
- }else if(q.includes("google")){
- openApp("google");speak("Google खोला जा रहा है");
- }else if(q.includes("समय")||q.includes("time")){
- speak("अभी समय है "+new Date().toLocaleTimeString("hi-IN"));
- }else if(q.includes("नमस्ते")||q.includes("hello")){
- speak("नमस्ते सर! मैं आपकी क्या मदद कर सकता हूँ?");
- }else{
- speak("सर, यह कमांड अभी मेरे सिस्टम में उपलब्ध नहीं है।");
- }
+ if(q.includes("studio")){speak("YouTube Studio खोला जा रहा है");openLink("https://studio.youtube.com/");}
+ else if(q.includes("youtube")){speak("YouTube खोला जा रहा है");openLink("https://www.youtube.com/");}
+ else if(q.includes("google")){speak("Google खोला जा रहा है");openLink("https://www.google.com/");}
+ else if(q.includes("time")||q.includes("समय")){speak("अभी समय है "+new Date().toLocaleTimeString("hi-IN"));}
+ else if(q.includes("hello")||q.includes("नमस्ते")){speak("नमस्ते सर। JARVIS आपकी सेवा में हाजिर है।");}
+ else if(q.includes("नाम")){speak("मेरा नाम JARVIS है।");}
+ else{speak("सर, इस कमांड के लिए AI कनेक्शन की जरूरत है।");}
 }
-
 function listen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){speak("सर, इस ब्राउज़र में Voice Recognition उपलब्ध नहीं है।");return;}
- const r=new SR();
- r.lang="hi-IN";
- r.onstart=()=>statusText.innerText="LISTENING...";
+ if(!SR){speak("सर, Chrome ब्राउज़र में माइक्रोफोन इस्तेमाल करें।");return;}
+ let r=new SR();r.lang="hi-IN";
+ r.onstart=()=>document.getElementById("mic").textContent="LISTENING";
  r.onresult=e=>{
- document.getElementById("question").value=e.results[0][0].transcript;
- ask();
+ document.getElementById("question").value=e.results[0][0].transcript;ask();
  };
- r.onerror=()=>statusText.innerText="MICROPHONE ERROR";
- r.onend=()=>statusText.innerText="SYSTEM ONLINE";
+ r.onerror=()=>document.getElementById("mic").textContent="MIC ERROR";
+ r.onend=()=>document.getElementById("mic").textContent="STANDBY";
  r.start();
-}
-
-function openApp(app){
- const links={
- youtube:"https://www.youtube.com/",
- studio:"https://studio.youtube.com/",
- google:"https://www.google.com/"
- };
- window.open(links[app],"_blank");
 }
 </script>
 </body>
