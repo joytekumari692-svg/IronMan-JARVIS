@@ -1,229 +1,110 @@
 
-const API = "https://jarvisai.joytekumari692.workers.dev";
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRON MAN JARVIS AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#020817;color:#00d9ff;
+ font-family:Arial,sans-serif;text-align:center;
+ min-height:100vh;padding:25px 15px;
+}
+h1{letter-spacing:3px;text-shadow:0 0 15px #00d9ff}
+.core{
+ width:190px;height:190px;border:5px solid #00d9ff;
+ border-radius:50%;margin:35px auto;
+ display:grid;place-items:center;
+ box-shadow:0 0 25px #00d9ff,inset 0 0 25px #00d9ff;
+ animation:pulse 2s infinite;
+}
+.core span{font-size:65px}
+@keyframes pulse{
+ 50%{box-shadow:0 0 45px #00d9ff,inset 0 0 40px #00d9ff}
+}
+#status{color:#9befff;margin:20px}
+button{
+ background:#062c46;color:#00e5ff;
+ border:1px solid #00d9ff;border-radius:12px;
+ padding:14px;margin:7px;font-size:16px;
+}
+button:active{background:#0876a3}
+#answer{color:white;min-height:45px;margin:20px}
+input{
+ width:90%;padding:14px;border-radius:10px;
+ background:#07182a;color:white;border:1px solid #00d9ff;
+}
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S</h1>
+<p>JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+<div class="core"><span>◉</span></div>
+<h3 id="status">SYSTEM ONLINE</h3>
+<input id="question" placeholder="मुझे कुछ बोलो या लिखो...">
+<br><br>
+<button onclick="ask()">SEND</button>
+<button onclick="listen()">🎤 START LISTENING</button>
+<div id="answer">Hello Sir! I am JARVIS.</div>
+<button onclick="openApp('youtube')">YouTube</button>
+<button onclick="openApp('studio')">YouTube Studio</button>
+<button onclick="openApp('google')">Google</button>
 
-let lastAnswer = "";
-let recognition = null;
-let listening = false;
-let processing = false;
+<script>
+const statusText=document.getElementById("status");
+const answer=document.getElementById("answer");
 
-const statusText = document.getElementById("status");
-const output = document.getElementById("answer");
-const input = document.getElementById("message");
-
-function speak(text) {
-  if (!("speechSynthesis" in window)) return;
-
-  speechSynthesis.cancel();
-
-  const voice = new SpeechSynthesisUtterance(text);
-  voice.lang = "hi-IN";
-  voice.rate = 1;
-
-  voice.onstart = () => {
-    statusText.textContent = "JARVIS SPEAKING...";
-  };
-
-  voice.onend = () => {
-    if (listening && !processing) {
-      startRecognition();
-    }
-  };
-
-  speechSynthesis.speak(voice);
+function speak(text){
+ answer.innerText=text;
+ speechSynthesis.cancel();
+ let msg=new SpeechSynthesisUtterance(text);
+ msg.lang="hi-IN";
+ speechSynthesis.speak(msg);
 }
 
-function speakAnswer() {
-  if (lastAnswer) speak(lastAnswer);
+function ask(){
+ let q=document.getElementById("question").value.toLowerCase().trim();
+ if(!q)return;
+ if(q.includes("youtube studio")){
+ openApp("studio");speak("YouTube Studio खोला जा रहा है");
+ }else if(q.includes("youtube")){
+ openApp("youtube");speak("YouTube खोला जा रहा है");
+ }else if(q.includes("google")){
+ openApp("google");speak("Google खोला जा रहा है");
+ }else if(q.includes("समय")||q.includes("time")){
+ speak("अभी समय है "+new Date().toLocaleTimeString("hi-IN"));
+ }else if(q.includes("नमस्ते")||q.includes("hello")){
+ speak("नमस्ते सर! मैं आपकी क्या मदद कर सकता हूँ?");
+ }else{
+ speak("सर, यह कमांड अभी मेरे सिस्टम में उपलब्ध नहीं है।");
+ }
 }
 
-function startRecognition() {
-  if (!listening || processing || !recognition) return;
-
-  try {
-    recognition.start();
-  } catch (error) {}
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){speak("सर, इस ब्राउज़र में Voice Recognition उपलब्ध नहीं है।");return;}
+ const r=new SR();
+ r.lang="hi-IN";
+ r.onstart=()=>statusText.innerText="LISTENING...";
+ r.onresult=e=>{
+ document.getElementById("question").value=e.results[0][0].transcript;
+ ask();
+ };
+ r.onerror=()=>statusText.innerText="MICROPHONE ERROR";
+ r.onend=()=>statusText.innerText="SYSTEM ONLINE";
+ r.start();
 }
 
-function setupRecognition() {
-  const SR = window.SpeechRecognition ||
-             window.webkitSpeechRecognition;
-
-  if (!SR) {
-    statusText.textContent = "VOICE NOT SUPPORTED";
-    output.textContent = "Please use Chrome browser.";
-    return;
-  }
-
-  recognition = new SR();
-  recognition.lang = "hi-IN";
-  recognition.continuous = false;
-  recognition.interimResults = false;
-
-  recognition.onstart = () => {
-    statusText.textContent = "LISTENING SIR...";
-  };
-
-  recognition.onresult = (event) => {
-    input.value = event.results[0][0].transcript;
-    askAI();
-  };
-
-  recognition.onerror = (event) => {
-    statusText.textContent = "MIC ERROR: " + event.error;
-
-    if (event.error === "not-allowed") {
-      listening = false;
-    }
-  };
-
-  recognition.onend = () => {
-    if (listening && !processing &&
-        !speechSynthesis.speaking) {
-      setTimeout(startRecognition, 700);
-    }
-  };
+function openApp(app){
+ const links={
+ youtube:"https://www.youtube.com/",
+ studio:"https://studio.youtube.com/",
+ google:"https://www.google.com/"
+ };
+ window.open(links[app],"_blank");
 }
-
-function startListening() {
-  if (!recognition) setupRecognition();
-  if (!recognition) return;
-
-  listening = true;
-  startRecognition();
-}
-
-function stopListening() {
-  listening = false;
-
-  if (recognition) {
-    recognition.stop();
-  }
-
-  speechSynthesis.cancel();
-  statusText.textContent = "LISTENING STOPPED";
-}
-
-async function askAI() {
-  const message = input.value.trim();
-  const command = message.toLowerCase();
-
-  if (!message) {
-    output.textContent = "Sir, please enter a question.";
-    return;
-  }
-
-  // Stop voice listening
-  if (
-    command.includes("stop listening") ||
-    command.includes("सुनना बंद करो")
-  ) {
-    stopListening();
-    output.textContent = "Voice control stopped, Sir.";
-    return;
-  }
-
-  // Open YouTube Studio
-  if (
-    command.includes("youtube studio") ||
-    command.includes("open studio") ||
-    command.includes("स्टूडियो खोलो") ||
-    command.includes("यूट्यूब स्टूडियो")
-  ) {
-    stopListening();
-    window.location.href = "https://studio.youtube.com/";
-    return;
-  }
-
-  // YouTube upload
-  if (
-    command.includes("upload video") ||
-    command.includes("upload my video") ||
-    command.includes("वीडियो अपलोड करो") ||
-    command.includes("वीडियो डालो")
-  ) {
-    stopListening();
-    window.location.href = "https://www.youtube.com/upload";
-    return;
-  }
-
-  // YouTube search
-  if (
-    command.includes("youtube") ||
-    command.includes("यूट्यूब") ||
-    command.includes("वीडियो चलाओ") ||
-    command.includes("वीडियो खोजो")
-  ) {
-    const query = message.replace(
-      /youtube|यूट्यूब|पर|वीडियो|चलाओ|खोजो|video|play/gi,
-      ""
-    ).trim();
-
-    if (query) {
-      stopListening();
-      window.location.href =
-        "https://www.youtube.com/results?search_query=" +
-        encodeURIComponent(query);
-      return;
-    }
-  }
-
-  processing = true;
-
-  if (recognition) recognition.stop();
-
-  statusText.textContent = "JARVIS IS THINKING...";
-  output.textContent = "Please wait Sir...";
-
-  try {
-    const response = await fetch(API, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        message: message
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "AI request failed");
-    }
-
-    lastAnswer = data.reply || "No reply received.";
-
-    output.textContent = lastAnswer;
-    statusText.textContent = "JARVIS ONLINE";
-
-  } catch (error) {
-    lastAnswer = "";
-    output.textContent = "Connection error: " + error.message;
-    statusText.textContent = "CONNECTION FAILED";
-
-  } finally {
-    processing = false;
-  }
-
-  if (lastAnswer) {
-    speak(lastAnswer);
-  } else if (listening) {
-    startRecognition();
-  }
-}
-
-function copyAnswer() {
-  if (!lastAnswer) return;
-
-  navigator.clipboard.writeText(lastAnswer)
-    .then(() => {
-      statusText.textContent = "ANSWER COPIED";
-    })
-    .catch(() => {
-      output.textContent += "\nCopy failed. Please select the text.";
-    });
-}
-
-input.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") askAI();
-});
+</script>
+</body>
+</html>
