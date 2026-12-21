@@ -181,7 +181,35 @@ function ask(){
  else if(q.includes("time")||q.includes("समय")){speak("अभी समय है "+new Date().toLocaleTimeString("hi-IN"));}
  else if(q.includes("hello")||q.includes("नमस्ते")){speak("नमस्ते सर। JARVIS आपकी सेवा में हाजिर है।");}
  else if(q.includes("नाम")){speak("मेरा नाम JARVIS है।");}
- else{speak("सर, इस कमांड के लिए AI कनेक्शन की जरूरत है।");}
+ else{speak("
+(async () => {
+  try {
+    document.getElementById("mic").textContent = "AI THINKING...";
+
+    const response = await fetch(
+      "https://jarvisai.joytekumari692.workers.dev",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message: q })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "AI connection failed");
+    }
+
+    speak(data.reply || "No answer received, Sir.");
+
+  } catch (error) {
+    speak("Sir, AI connection error: " + error.message);
+  }
+})();
+");}
 }
 function listen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
