@@ -172,19 +172,34 @@ function speak(t){
 }
 function openLink(url){window.open(url,"_blank");}
 
-function ask(){
- let q=document.getElementById("question").value.toLowerCase().trim();
- if(!q)return;
- if(q.includes("studio")){speak("YouTube Studio खोला जा रहा है");openLink("https://studio.youtube.com/");}
- else if(q.includes("youtube")){speak("YouTube खोला जा रहा है");openLink("https://www.youtube.com/");}
- else if(q.includes("google")){speak("Google खोला जा रहा है");openLink("https://www.google.com/");}
- else if(q.includes("time")||q.includes("समय")){speak("अभी समय है "+new Date().toLocaleTimeString("hi-IN"));}
- else if(q.includes("hello")||q.includes("नमस्ते")){speak("नमस्ते सर। JARVIS आपकी सेवा में हाजिर है।");}
- else if(q.includes("नाम")){speak("मेरा नाम JARVIS है।");}
- else{speak("
-(async () => {
+ 
+async function ask(){
+  let q = document.getElementById("question").value.trim();
+
+  if(!q) return;
+
+  let command = q.toLowerCase();
+
+  if(command.includes("studio")){
+    speak("YouTube Studio खोल रहा हूँ");
+    openLink("https://studio.youtube.com/");
+    return;
+  }
+
+  if(command.includes("youtube")){
+    speak("YouTube खोल रहा हूँ");
+    openLink("https://www.youtube.com/");
+    return;
+  }
+
+  if(command.includes("google")){
+    speak("Google खोल रहा हूँ");
+    openLink("https://www.google.com/");
+    return;
+  }
+
   try {
-    document.getElementById("mic").textContent = "AI THINKING...";
+    speak("सर, जवाब तैयार कर रहा हूँ");
 
     const response = await fetch(
       "https://jarvisai.joytekumari692.workers.dev",
@@ -193,24 +208,23 @@ function ask(){
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ message: q })
+        body: JSON.stringify({message:q})
       }
     );
 
     const data = await response.json();
 
-    if (!response.ok) {
-      throw new Error(data.error || "AI connection failed");
+    if(!response.ok){
+      throw new Error(data.error || "AI Error");
     }
 
-    speak(data.reply || "No answer received, Sir.");
+    speak(data.reply || "कोई जवाब नहीं मिला");
 
-  } catch (error) {
-    speak("Sir, AI connection error: " + error.message);
+  } catch(error) {
+    speak("AI कनेक्शन में समस्या है: " + error.message);
   }
-})();
-");}
 }
+
 function listen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){speak("सर, Chrome ब्राउज़र में माइक्रोफोन इस्तेमाल करें।");return;}
